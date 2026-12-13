@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Modal from "@/_components/modal/modal";
 import ModalContent from "@/_components/modal/modal-content";
@@ -19,11 +20,14 @@ export default function SvgDpiModal({
   suggestedDpi,
   onChoose,
   isImage = false,
+  extraAction,
 }: {
   open: boolean;
   suggestedDpi: number;
   onChoose: (dpi: number) => void;
   isImage?: boolean;
+  /** Another way out, e.g. "Fit to canvas" for pictures */
+  extraAction?: ReactNode;
 }) {
   const t = useTranslations("SvgDpiModal");
   const options = isImage
@@ -40,6 +44,9 @@ export default function SvgDpiModal({
       <ModalActions>
         {/* Own row so the options read low to high (ModalActions reverses its children) */}
         <div className="flex flex-wrap justify-end gap-2">
+          {extraAction && (
+            <div className="w-full flex justify-end">{extraAction}</div>
+          )}
           {options.map((dpi) => (
             <Button
               key={dpi}

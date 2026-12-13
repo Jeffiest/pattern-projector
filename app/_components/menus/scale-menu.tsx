@@ -7,6 +7,8 @@ import { sideMenuStyles } from "../theme/styles";
 import InlineSelect from "@/_components/inline-select";
 import { SVG_DPI_OPTIONS } from "@/_lib/svg-size";
 import { IMAGE_DPI_OPTIONS, dpiChoices } from "@/_lib/image-dpi";
+import { ImageSizing } from "@/_lib/image-fit";
+import ImageSizeControls from "@/_components/image-size-controls";
 
 export default function ScaleMenu({
   patternScale,
@@ -14,6 +16,7 @@ export default function ScaleMenu({
   svgDpi,
   setSvgDpi,
   isImage = false,
+  imageSizing,
 }: {
   patternScale: string;
   dispatchPatternScaleAction: Dispatch<PatternScaleAction>;
@@ -21,7 +24,11 @@ export default function ScaleMenu({
   svgDpi: number | null;
   setSvgDpi: (dpi: number) => void;
   isImage?: boolean;
+  /** Free sizing for pictures */
+  imageSizing?: ImageSizing;
 }) {
+  // A size the user chose replaces the DPI size, so the DPI doesn't apply
+  const showDpi = svgDpi !== null && !(isImage && imageSizing?.isCustom);
   const t = useTranslations("ScaleMenu");
   const dpiOptions = isImage
     ? dpiChoices(IMAGE_DPI_OPTIONS, svgDpi)
@@ -44,7 +51,8 @@ export default function ScaleMenu({
         }
         step={0.1}
       ></StepperInput>
-      {svgDpi !== null && (
+      {isImage && imageSizing && <ImageSizeControls sizing={imageSizing} />}
+      {showDpi && (
         <div className="flex flex-col">
           <label
             htmlFor="svg-dpi"

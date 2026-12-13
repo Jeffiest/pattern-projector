@@ -19,6 +19,7 @@ import { LayerAction } from "@/_reducers/layersReducer";
 import { PatternScaleAction } from "@/_reducers/patternScaleReducer";
 import TuneIcon from "@/_icons/tune-icon";
 import { getFileKind } from "@/_lib/is-valid-file";
+import { ImageSizing } from "@/_lib/image-fit";
 
 export default function SideMenu({
   menuStates,
@@ -33,6 +34,7 @@ export default function SideMenu({
   dispatchPatternScaleAction,
   svgDpi,
   setSvgDpi,
+  imageSizing,
 }: {
   menuStates: MenuStates;
   setMenuStates: Dispatch<SetStateAction<MenuStates>>;
@@ -46,6 +48,7 @@ export default function SideMenu({
   dispatchPatternScaleAction: Dispatch<PatternScaleAction>;
   svgDpi: number | null;
   setSvgDpi: (dpi: number) => void;
+  imageSizing?: ImageSizing;
 }) {
   const sc = useTranslations("ScaleMenu");
   const h = useTranslations("Header");
@@ -143,6 +146,7 @@ export default function SideMenu({
           svgDpi={svgDpi}
           setSvgDpi={setSvgDpi}
           isImage={fileKind === "image"}
+          imageSizing={imageSizing}
         />
       )}
       {menuStates.layers && (

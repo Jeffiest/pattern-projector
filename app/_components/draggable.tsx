@@ -94,6 +94,8 @@ export default function Draggable({
   }
 
   function handleMove(e: React.PointerEvent) {
+    // A picture's resize handle is being dragged, not the pattern
+    if ((e.target as Element).closest?.("[data-resize-handle]")) return;
     const p = { x: e.clientX, y: e.clientY };
 
     if (e.pointerType === "mouse") {
@@ -118,6 +120,12 @@ export default function Draggable({
   }
 
   function handleOnStart(e: React.PointerEvent): void {
+    // Resize handles on pictures do their own dragging. Also end any drag
+    // whose pointer-up was missed, so it can't move the picture meanwhile.
+    if ((e.target as Element).closest?.("[data-resize-handle]")) {
+      handleOnEnd();
+      return;
+    }
     const p = { x: e.clientX, y: e.clientY };
     const pt = transformPoint(p, perspective);
     if (magnifying) {

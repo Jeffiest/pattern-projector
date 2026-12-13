@@ -75,6 +75,8 @@ import { Button } from "@/_components/buttons/button";
 import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import ImageViewer from "@/_components/image-viewer";
+import { FitToCanvasButton } from "@/_components/image-size-controls";
+import { ImageSizing, Size } from "@/_lib/image-fit";
 import { CSS_PIXELS_PER_INCH } from "@/_lib/pixels-per-inch";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
@@ -124,6 +126,10 @@ export default function Page() {
   const [lineThickness, setLineThickness] = useState<number>(0);
   const [svgDpi, setSvgDpi] = useState<number | null>(null);
   const [imageError, setImageError] = useState(false);
+  // Pictures: size in image pixels, and a size the user chose (null = DPI size)
+  const [imageNatural, setImageNatural] = useState<Size | null>(null);
+  const [customImageSize, setCustomImageSize] = useState<Size | null>(null);
+  const [keepAspect, setKeepAspect] = useState(true);
   const [svgDpiPromptOpen, setSvgDpiPromptOpen] = useState(false);
   const [measuring, setMeasuring] = useState<boolean>(false);
   const [magnifying, setMagnifying] = useState<boolean>(false);
@@ -302,8 +308,67 @@ export default function Page() {
   // metadata are usually just a default, so still ask the user to confirm.
   function handleImageDpiDetected(dpi: number | null) {
     const confident = dpi !== null && dpi !== 72 && dpi !== 96;
-    handleSvgDpiDetected(dpi ?? CSS_PIXELS_PER_INCH, confident);
+    // A size the user already chose for this picture makes the DPI moot.
+    // Read storage, not state: this can run before state catches up with
+    // a newly opened file.
+    const hasCustomSize =
+      file !== null && localStorage.getItem(`imageSize:${file.name}`) !== null;
+    handleSvgDpiDetected(
+      dpi ?? CSS_PIXELS_PER_INCH,
+      confident || hasCustomSize,
+    );
   }
+
+  // Free sizing for pictures, remembered per file like the other settings
+  function handleImageSizeChange(size: Size | null) {
+    setCustomImageSize(size);
+    if (!file) return;
+    if (size) {
+      localStorage.setItem(`imageSize:${file.name}`, JSON.stringify(size));
+    } else {
+      localStorage.removeItem(`imageSize:${file.name}`);
+    }
+  }
+
+  useEffect(() => {
+    setImageNatural(null);
+    let saved: Size | null = null;
+    try {
+      const parsed =
+        file &&
+        JSON.parse(localStorage.getItem(`imageSize:${file.name}`) ?? "null");
+      if (parsed && parsed.width > 0 && parsed.height > 0) {
+        saved = { width: Number(parsed.width), height: Number(parsed.height) };
+      }
+    } catch {
+      // ignore a bad saved value
+    }
+    setCustomImageSize(saved);
+  }, [file]);
+
+  const realImageSize: Size | null = imageNatural && {
+    width:
+      (imageNatural.width * CSS_PIXELS_PER_INCH) /
+      (svgDpi ?? CSS_PIXELS_PER_INCH),
+    height:
+      (imageNatural.height * CSS_PIXELS_PER_INCH) /
+      (svgDpi ?? CSS_PIXELS_PER_INCH),
+  };
+  const canvasSize: Size = {
+    width: width * getPtDensity(unitOfMeasure),
+    height: height * getPtDensity(unitOfMeasure),
+  };
+  const imageSizing: ImageSizing = {
+    size: customImageSize ?? realImageSize,
+    realSize: realImageSize,
+    isCustom: customImageSize !== null,
+    canvas: canvasSize,
+    patternScale: patternScaleFactor,
+    unitOfMeasure,
+    keepAspect,
+    setKeepAspect,
+    setSize: handleImageSizeChange,
+  };
 
   function handleSvgDpiChange(dpi: number) {
     setSvgDpi(dpi);
@@ -692,8 +757,25 @@ export default function Page() {
                     file={file}
                     dataUrl={dataUrl ?? ""}
                     imageStyle={svgStyle}
-                    dpi={svgDpi}
+                    size={imageSizing.size}
                     patternScale={patternScaleFactor}
+                    perspective={perspective}
+                    // Handles show with the menus and hide with them when
+                    // idle, so they aren't projected while tracing. Closing
+                    // the side menu uncovers a top-left handle under it.
+                    showHandles={
+                      !isCalibrating &&
+                      !measuring &&
+                      !menusHidden &&
+                      !magnifying &&
+                      !zoomedOut
+                    }
+                    handleSize={
+                      Math.max(canvasSize.width, canvasSize.height) * 0.03
+                    }
+                    keepAspect={keepAspect}
+                    onNaturalSize={setImageNatural}
+                    onResize={handleImageSizeChange}
                     setFileLoadStatus={setFileLoadStatus}
                     setLayoutWidth={setLayoutWidth}
                     setLayoutHeight={setLayoutHeight}
@@ -829,6 +911,7 @@ export default function Page() {
                   dispatchPatternScaleAction={dispatchPatternScaleAction}
                   svgDpi={svgDpi}
                   setSvgDpi={handleSvgDpiChange}
+                  imageSizing={imageSizing}
                 />
               )}
             </menu>
@@ -845,24 +928,33 @@ export default function Page() {
                 className="absolute left-1/2 top-1/2"
               />
             ) : null}
+            {/* Inside Transformable so "fit to grid" can place the picture */}
+            <SvgDpiModal
+              open={svgDpiPromptOpen && svgDpi !== null}
+              suggestedDpi={svgDpi ?? 96}
+              onChoose={handleSvgDpiChange}
+              isImage={file !== null && getFileKind(file) === "image"}
+              extraAction={
+                file !== null && getFileKind(file) === "image" ? (
+                  <FitToCanvasButton
+                    sizing={imageSizing}
+                    onDone={() => setSvgDpiPromptOpen(false)}
+                  />
+                ) : undefined
+              }
+            />
+            <Modal open={imageError}>
+              <ModalContent>
+                <ModalTitle>{imageErrorText("title")}</ModalTitle>
+                <ModalText>{imageErrorText("description")}</ModalText>
+              </ModalContent>
+              <ModalActions>
+                <Button onClick={() => setImageError(false)}>
+                  {imageErrorText("close")}
+                </Button>
+              </ModalActions>
+            </Modal>
           </Transformable>
-          <SvgDpiModal
-            open={svgDpiPromptOpen && svgDpi !== null}
-            suggestedDpi={svgDpi ?? 96}
-            onChoose={handleSvgDpiChange}
-            isImage={file !== null && getFileKind(file) === "image"}
-          />
-          <Modal open={imageError}>
-            <ModalContent>
-              <ModalTitle>{imageErrorText("title")}</ModalTitle>
-              <ModalText>{imageErrorText("description")}</ModalText>
-            </ModalContent>
-            <ModalActions>
-              <Button onClick={() => setImageError(false)}>
-                {imageErrorText("close")}
-              </Button>
-            </ModalActions>
-          </Modal>
         </FullScreen>
       </div>
       <Filters />
