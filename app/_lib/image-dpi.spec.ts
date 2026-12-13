@@ -14,7 +14,12 @@ function bytes(...parts: (number[] | string)[]): Uint8Array {
   return new Uint8Array(out);
 }
 const u16be = (n: number) => [(n >> 8) & 255, n & 255];
-const u32be = (n: number) => [(n >>> 24) & 255, (n >> 16) & 255, (n >> 8) & 255, n & 255];
+const u32be = (n: number) => [
+  (n >>> 24) & 255,
+  (n >> 16) & 255,
+  (n >> 8) & 255,
+  n & 255,
+];
 const u16le = (n: number) => u16be(n).reverse();
 const u32le = (n: number) => u32be(n).reverse();
 
@@ -23,16 +28,33 @@ const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 function png(pixelsPerMeter: number, unit: number) {
   return bytes(
     PNG_SIGNATURE,
-    u32be(13), "IHDR", new Array(13).fill(0), [0, 0, 0, 0],
-    u32be(9), "pHYs", u32be(pixelsPerMeter), u32be(pixelsPerMeter), [unit], [0, 0, 0, 0],
-    u32be(0), "IDAT", [0, 0, 0, 0],
+    u32be(13),
+    "IHDR",
+    new Array(13).fill(0),
+    [0, 0, 0, 0],
+    u32be(9),
+    "pHYs",
+    u32be(pixelsPerMeter),
+    u32be(pixelsPerMeter),
+    [unit],
+    [0, 0, 0, 0],
+    u32be(0),
+    "IDAT",
+    [0, 0, 0, 0],
   );
 }
 
 function jfif(units: number, density: number) {
   return bytes(
     [0xff, 0xd8],
-    [0xff, 0xe0], u16be(16), "JFIF\0", [1, 2], [units], u16be(density), u16be(density), [0, 0],
+    [0xff, 0xe0],
+    u16be(16),
+    "JFIF\0",
+    [1, 2],
+    [units],
+    u16be(density),
+    u16be(density),
+    [0, 0],
     [0xff, 0xda],
   );
 }
@@ -41,12 +63,22 @@ function jfif(units: number, density: number) {
 function tiffBlock(resolution: number, unit: number) {
   // header (8) + IFD: count (2) + 2 entries (24) + next IFD (4) = 38; rational at 38
   return bytes(
-    "II", u16le(42), u32le(8),
+    "II",
+    u16le(42),
+    u32le(8),
     u16le(2),
-    u16le(0x011a), u16le(5), u32le(1), u32le(38),
-    u16le(0x0128), u16le(3), u32le(1), u16le(unit), [0, 0],
+    u16le(0x011a),
+    u16le(5),
+    u32le(1),
+    u32le(38),
+    u16le(0x0128),
+    u16le(3),
+    u32le(1),
+    u16le(unit),
+    [0, 0],
     u32le(0),
-    u32le(resolution), u32le(1),
+    u32le(resolution),
+    u32le(1),
   );
 }
 
@@ -72,8 +104,18 @@ test("JPEG falls back to EXIF when JFIF has no units", () => {
   const exif = tiffBlock(600, 2);
   const file = bytes(
     [0xff, 0xd8],
-    [0xff, 0xe0], u16be(16), "JFIF\0", [1, 2], [0], u16be(1), u16be(1), [0, 0],
-    [0xff, 0xe1], u16be(2 + 6 + exif.length), "Exif\0\0", Array.from(exif),
+    [0xff, 0xe0],
+    u16be(16),
+    "JFIF\0",
+    [1, 2],
+    [0],
+    u16be(1),
+    u16be(1),
+    [0, 0],
+    [0xff, 0xe1],
+    u16be(2 + 6 + exif.length),
+    "Exif\0\0",
+    Array.from(exif),
     [0xff, 0xda],
   );
   expect(readImageDpi(file)).toBe(600);
@@ -88,7 +130,12 @@ test("TIFF resolution in inches and centimetres", () => {
 test("WebP EXIF chunk", () => {
   const exif = tiffBlock(200, 2);
   const chunk = bytes("EXIF", u32le(exif.length), Array.from(exif));
-  const file = bytes("RIFF", u32le(4 + chunk.length), "WEBP", Array.from(chunk));
+  const file = bytes(
+    "RIFF",
+    u32le(4 + chunk.length),
+    "WEBP",
+    Array.from(chunk),
+  );
   expect(readImageDpi(file)).toBe(200);
 });
 

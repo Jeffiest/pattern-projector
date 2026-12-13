@@ -8,7 +8,10 @@
 export const IMAGE_DPI_OPTIONS = [72, 96, 150, 200, 300, 400, 600];
 
 /** Choices for a DPI picker: the standard ones plus the current value. */
-export function dpiChoices(options: number[], current: number | null): number[] {
+export function dpiChoices(
+  options: number[],
+  current: number | null,
+): number[] {
   if (current === null || options.includes(current)) return options;
   return [...options, current].sort((a, b) => a - b);
 }
