@@ -282,14 +282,22 @@
   "ScaleMenu": {
     "scale": "Scale Pattern",
     "svgDpi": "SVG DPI",
+    "imageDpi": "Image DPI",
     "hide": "Hide scale menu",
     "show": "Show scale menu"
   },
   "SvgDpiModal": {
     "title": "SVG DPI",
     "description": "This file doesn't say how big it is. What DPI was it exported at?",
+    "imageTitle": "Image DPI",
+    "imageDescription": "Pictures only store their size in pixels. How many pixels make an inch (DPI)? Scanned patterns are usually 300 or 600.",
     "changeLater": "You can change this later in the scale menu.",
     "option": "{dpi} DPI"
+  },
+  "ImageErrorModal": {
+    "title": "Can't open this picture",
+    "description": "This browser can't display this kind of picture. Save it as PNG or JPG and try again. (HEIC and TIFF pictures only open in Safari.)",
+    "close": "Close"
   },
   "StitchMenu": {
     "columnCount": "Columns",

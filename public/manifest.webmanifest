@@ -24,7 +24,16 @@
     {
       "action": "./en/calibrate/",
       "accept": {
-        "application/pdf": [".pdf"]
+        "application/pdf": [".pdf"],
+        "image/svg+xml": [".svg"],
+        "image/png": [".png", ".apng"],
+        "image/jpeg": [".jpg", ".jpeg", ".jfif", ".pjpeg", ".pjp"],
+        "image/webp": [".webp"],
+        "image/gif": [".gif"],
+        "image/bmp": [".bmp", ".dib"],
+        "image/avif": [".avif"],
+        "image/heic": [".heic", ".heif"],
+        "image/tiff": [".tif", ".tiff"]
       }
     }
   ]

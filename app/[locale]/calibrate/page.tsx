@@ -21,7 +21,7 @@ import {
   getCalibrationCenterPoint,
   getPerspectiveTransformFromPoints,
 } from "@/_lib/geometry";
-import isValidFile from "@/_lib/is-valid-file";
+import isValidFile, { getFileKind } from "@/_lib/is-valid-file";
 import removeNonDigits from "@/_lib/remove-non-digits";
 import {
   DisplaySettings,
@@ -74,6 +74,8 @@ import { ModalActions } from "@/_components/modal/modal-actions";
 import { Button } from "@/_components/buttons/button";
 import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
+import ImageViewer from "@/_components/image-viewer";
+import { CSS_PIXELS_PER_INCH } from "@/_lib/pixels-per-inch";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
 
@@ -121,6 +123,7 @@ export default function Page() {
   const [layoutHeight, setLayoutHeight] = useState<number>(0);
   const [lineThickness, setLineThickness] = useState<number>(0);
   const [svgDpi, setSvgDpi] = useState<number | null>(null);
+  const [imageError, setImageError] = useState(false);
   const [svgDpiPromptOpen, setSvgDpiPromptOpen] = useState(false);
   const [measuring, setMeasuring] = useState<boolean>(false);
   const [magnifying, setMagnifying] = useState<boolean>(false);
@@ -162,6 +165,7 @@ export default function Page() {
 
   const t = useTranslations("Header");
   const g = useTranslations("General");
+  const imageErrorText = useTranslations("ImageErrorModal");
 
   const IDLE_TIMEOUT = 8000;
 
@@ -292,6 +296,13 @@ export default function Page() {
     const saved = Number(file && localStorage.getItem(`svgDpi:${file.name}`));
     setSvgDpi(saved || dpi);
     setSvgDpiPromptOpen(!saved && !confident);
+  }
+
+  // Pictures (PNG, JPEG, ...): same flow as SVGs. 72 and 96 DPI in a file's
+  // metadata are usually just a default, so still ask the user to confirm.
+  function handleImageDpiDetected(dpi: number | null) {
+    const confident = dpi !== null && dpi !== 72 && dpi !== 96;
+    handleSvgDpiDetected(dpi ?? CSS_PIXELS_PER_INCH, confident);
   }
 
   function handleSvgDpiChange(dpi: number) {
@@ -652,7 +663,7 @@ export default function Page() {
                 menuStates={menuStates}
                 file={file}
               >
-                {file === null || file.type === "application/pdf" ? (
+                {file === null || getFileKind(file) === "pdf" ? (
                   <PdfViewer
                     file={file}
                     setPageCount={setPageCount}
@@ -675,6 +686,22 @@ export default function Page() {
                     )}
                     patternScale={patternScaleFactor}
                     setMenuStates={setMenuStates}
+                  />
+                ) : getFileKind(file) === "image" ? (
+                  <ImageViewer
+                    file={file}
+                    dataUrl={dataUrl ?? ""}
+                    imageStyle={svgStyle}
+                    dpi={svgDpi}
+                    patternScale={patternScaleFactor}
+                    setFileLoadStatus={setFileLoadStatus}
+                    setLayoutWidth={setLayoutWidth}
+                    setLayoutHeight={setLayoutHeight}
+                    setPageCount={setPageCount}
+                    setLayers={setLayers}
+                    setMenuStates={setMenuStates}
+                    onDpiDetected={handleImageDpiDetected}
+                    onError={() => setImageError(true)}
                   />
                 ) : (
                   <SvgViewer
@@ -823,7 +850,19 @@ export default function Page() {
             open={svgDpiPromptOpen && svgDpi !== null}
             suggestedDpi={svgDpi ?? 96}
             onChoose={handleSvgDpiChange}
+            isImage={file !== null && getFileKind(file) === "image"}
           />
+          <Modal open={imageError}>
+            <ModalContent>
+              <ModalTitle>{imageErrorText("title")}</ModalTitle>
+              <ModalText>{imageErrorText("description")}</ModalText>
+            </ModalContent>
+            <ModalActions>
+              <Button onClick={() => setImageError(false)}>
+                {imageErrorText("close")}
+              </Button>
+            </ModalActions>
+          </Modal>
         </FullScreen>
       </div>
       <Filters />

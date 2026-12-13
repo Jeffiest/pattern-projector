@@ -6,20 +6,26 @@ import { PatternScaleAction } from "@/_reducers/patternScaleReducer";
 import { sideMenuStyles } from "../theme/styles";
 import InlineSelect from "@/_components/inline-select";
 import { SVG_DPI_OPTIONS } from "@/_lib/svg-size";
+import { IMAGE_DPI_OPTIONS, dpiChoices } from "@/_lib/image-dpi";
 
 export default function ScaleMenu({
   patternScale,
   dispatchPatternScaleAction,
   svgDpi,
   setSvgDpi,
+  isImage = false,
 }: {
   patternScale: string;
   dispatchPatternScaleAction: Dispatch<PatternScaleAction>;
-  /** Only set for SVGs whose size has no units */
+  /** Only set for pictures, and SVGs whose size has no units */
   svgDpi: number | null;
   setSvgDpi: (dpi: number) => void;
+  isImage?: boolean;
 }) {
   const t = useTranslations("ScaleMenu");
+  const dpiOptions = isImage
+    ? dpiChoices(IMAGE_DPI_OPTIONS, svgDpi)
+    : SVG_DPI_OPTIONS;
 
   return (
     <menu className={`${sideMenuStyles}`}>
@@ -44,13 +50,13 @@ export default function ScaleMenu({
             htmlFor="svg-dpi"
             className="text-sm font-medium text-gray-900 dark:text-white ml-1"
           >
-            {t("svgDpi")}
+            {t(isImage ? "imageDpi" : "svgDpi")}
           </label>
           <InlineSelect
             id="svg-dpi"
             name="svg-dpi"
             value={String(svgDpi)}
-            options={SVG_DPI_OPTIONS.map((dpi) => ({
+            options={dpiOptions.map((dpi) => ({
               value: String(dpi),
               label: String(dpi),
             }))}

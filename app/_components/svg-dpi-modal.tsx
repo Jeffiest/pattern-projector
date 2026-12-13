@@ -7,33 +7,40 @@ import { ModalActions } from "@/_components/modal/modal-actions";
 import { Button } from "@/_components/buttons/button";
 import { ButtonStyle } from "@/_components/theme/styles";
 import { SVG_DPI_OPTIONS } from "@/_lib/svg-size";
+import { IMAGE_DPI_OPTIONS, dpiChoices } from "@/_lib/image-dpi";
 
 /**
- * Asks which DPI an SVG was exported at, for SVGs whose size has no units.
+ * Asks which DPI an SVG was exported at, for SVGs whose size has no units,
+ * or how many pixels make an inch in a picture (PNG, JPEG, ...).
  * The suggested DPI is highlighted.
  */
 export default function SvgDpiModal({
   open,
   suggestedDpi,
   onChoose,
+  isImage = false,
 }: {
   open: boolean;
   suggestedDpi: number;
   onChoose: (dpi: number) => void;
+  isImage?: boolean;
 }) {
   const t = useTranslations("SvgDpiModal");
+  const options = isImage
+    ? dpiChoices(IMAGE_DPI_OPTIONS, suggestedDpi)
+    : SVG_DPI_OPTIONS;
 
   return (
     <Modal open={open}>
       <ModalContent>
-        <ModalTitle>{t("title")}</ModalTitle>
-        <ModalText>{t("description")}</ModalText>
+        <ModalTitle>{t(isImage ? "imageTitle" : "title")}</ModalTitle>
+        <ModalText>{t(isImage ? "imageDescription" : "description")}</ModalText>
         <ModalText>{t("changeLater")}</ModalText>
       </ModalContent>
       <ModalActions>
         {/* Own row so the options read low to high (ModalActions reverses its children) */}
         <div className="flex flex-wrap justify-end gap-2">
-          {SVG_DPI_OPTIONS.map((dpi) => (
+          {options.map((dpi) => (
             <Button
               key={dpi}
               style={

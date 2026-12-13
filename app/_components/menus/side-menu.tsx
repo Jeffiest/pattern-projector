@@ -18,6 +18,7 @@ import { StitchSettings } from "@/_lib/interfaces/stitch-settings";
 import { LayerAction } from "@/_reducers/layersReducer";
 import { PatternScaleAction } from "@/_reducers/patternScaleReducer";
 import TuneIcon from "@/_icons/tune-icon";
+import { getFileKind } from "@/_lib/is-valid-file";
 
 export default function SideMenu({
   menuStates,
@@ -51,8 +52,9 @@ export default function SideMenu({
   const l = useTranslations("LayerMenu");
 
   const numberOfLayers = Object.entries(layers).length;
-  const disableStitchMenu =
-    pageCount === 0 || file?.name.toLocaleUpperCase().endsWith(".SVG");
+  const fileKind = file ? getFileKind(file) : null;
+  // Stitching joins PDF pages; SVGs and pictures are a single sheet
+  const disableStitchMenu = pageCount === 0 || fileKind !== "pdf";
 
   return (
     <menu className="pointer-events-auto flex w-fit">
@@ -140,6 +142,7 @@ export default function SideMenu({
           dispatchPatternScaleAction={dispatchPatternScaleAction}
           svgDpi={svgDpi}
           setSvgDpi={setSvgDpi}
+          isImage={fileKind === "image"}
         />
       )}
       {menuStates.layers && (
