@@ -1,5 +1,6 @@
 import { IconButtonStateClass } from "@/_components/theme/colors";
 import { MouseEventHandler, PointerEventHandler } from "react";
+import { Link } from "navigation";
 
 export function IconButton({
   children,
@@ -45,12 +46,12 @@ export function IconButton({
       : "border border-2 border-black dark:border-white";
 
   return href ? (
-    <a
+    <Link
       className={`${className || ""} ${defaultClasses} ${colorClasses} ${border && borderClasses}`}
       href={href}
     >
       {children}
-    </a>
+    </Link>
   ) : (
     <button
       type="button"

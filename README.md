@@ -1,3 +1,7 @@
+> **This copy is hosted on GitHub Pages: https://jeffiest.github.io/pattern-projector/**
+>
+> It's the open-source [Pattern Projector](https://github.com/Pattern-Projector/pattern-projector) by Courtney Pattison (MIT license), changed only so it can run as a static site: languages are pre-rendered instead of picked by server middleware, URLs work under the `/pattern-projector/` path, and the original site's Google Analytics tag is removed. Every push to `main` rebuilds and redeploys the site (see `.github/workflows/deploy.yml`).
+
 **A quick note about what's next:** I've been working on a complete rewrite of PP since April. I was really inspired by some community work on PP and wanted to build those features in, but I kept fighting my poor architectural choices, so I decided to start fresh.
 
 It's in a private repo for now while I have fun rebuilding things and adding in a bunch of wishlist features, but it will be open source when it launches. In the meantime, I'm keeping this version stable with just bug fixes, so new feature PRs are on hold.

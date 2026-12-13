@@ -10,7 +10,12 @@ export default function ModalFigure({
   return (
     <figure>
       <Image
-        src={src}
+        // next/image does not add the base path to plain string URLs
+        src={
+          src.startsWith("/")
+            ? `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${src}`
+            : src
+        }
         width={480}
         height={480}
         alt=""

@@ -1,6 +1,6 @@
 import { ButtonColor, getColorClasses } from "@/_components/theme/colors";
 import { ButtonStyle, getButtonStyleClasses } from "@/_components/theme/styles";
-import Link from "next/link";
+import { Link } from "navigation";
 import { MouseEventHandler } from "react";
 
 export function Button({

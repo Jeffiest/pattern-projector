@@ -1,9 +1,10 @@
 import "./globals.css";
 
 import { NextIntlClientProvider, useMessages } from "next-intl";
+import { unstable_setRequestLocale } from "next-intl/server";
 import { Inter } from "next/font/google";
 
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { locales } from "locales";
 
 import type { Metadata } from "next";
 const inter = Inter({ subsets: ["latin"] });
@@ -11,16 +12,23 @@ const inter = Inter({ subsets: ["latin"] });
 const APP_TITLE = "Pattern Projector";
 const APP_DESCRIPTION =
   "Calibrates projectors for projecting sewing patterns with accurate scaling and without perspective distortion";
-const APP_URL = "https://www.patternprojector.com/";
+const APP_URL = "https://jeffiest.github.io/pattern-projector/";
+
+// Pre-render one copy of the site per language (static hosting has no server
+// to pick the language per request).
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
 
 export const metadata: Metadata = {
-  metadataBase: new URL(APP_URL),
+  // Origin only: Next.js already adds the base path to image URLs
+  metadataBase: new URL(new URL(APP_URL).origin),
+  manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manifest.webmanifest`,
   description: "Calibrate your projector for sewing patterns",
   viewport:
     "width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no",
   applicationName: APP_TITLE,
   title: APP_TITLE,
-  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -52,6 +60,7 @@ export default function LocaleLayout({
   children: React.ReactNode;
   params: { locale: string };
 }) {
+  unstable_setRequestLocale(locale);
   const messages = useMessages();
 
   return (
@@ -69,7 +78,6 @@ export default function LocaleLayout({
           {children}
         </NextIntlClientProvider>
       </body>
-      <GoogleAnalytics gaId="G-JP1MLBQSKC" />
     </html>
   );
 }

@@ -1,17 +1,19 @@
 "use client";
 
-import { useRouter, usePathname } from "next/navigation";
+import { useLocale } from "next-intl";
+import { useRouter, usePathname } from "navigation";
 import { DropdownIconButton } from "./buttons/dropdown-icon-button";
 import LanguageIcon from "@/_icons/language-icon";
-import { localeData } from "middleware";
+import { localeData } from "locales";
 
 export default function LanguageSwitcher({ ariaLabel }: { ariaLabel: string }) {
   const router = useRouter();
   const pathname = usePathname();
-  const locale = pathname.substr(1, 2);
+  const locale = useLocale();
 
   const handleLanguageChange = (value: string) => {
-    router.push(value);
+    // Same page, other language (keeps the base path, e.g. /pattern-projector/)
+    router.push(pathname, { locale: value });
   };
 
   return (

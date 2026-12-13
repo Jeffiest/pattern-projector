@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pattern Projector</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Static hosting has no server to pick a language, so do it here:
+         use the browser's language if the app has it, otherwise English. -->
+    <script>
+      (function () {
+        var supported = ["cs", "da", "de", "en", "es", "fr", "hu", "it", "nb-NO", "nl", "sl", "sv", "ta"];
+        var langs = navigator.languages || [navigator.language || "en"];
+        var pick = "en";
+        for (var i = 0; i < langs.length; i++) {
+          var l = langs[i];
+          var base = l.split("-")[0];
+          if (supported.indexOf(l) !== -1) { pick = l; break; }
+          if (base === "nb" || base === "no") { pick = "nb-NO"; break; }
+          if (supported.indexOf(base) !== -1) { pick = base; break; }
+        }
+        location.replace("./" + pick + "/" + location.search + location.hash);
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=./en/" /></noscript>
+  </head>
+  <body>
+    <p><a href="./en/">Open Pattern Projector</a></p>
+  </body>
+</html>
